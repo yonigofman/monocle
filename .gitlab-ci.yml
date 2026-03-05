@@ -1,0 +1,15 @@
+include:
+  - component: $CI_SERVER_FQDN/components/go/format@1.1.0
+    rules:
+      - when: never
+  - component: $CI_SERVER_FQDN/components/go/test@1.1.0
+    rules:
+      - when: never
+  - local: templates/generator.yml
+    inputs:
+      tool: "nx"
+      include:
+        - local: ci.yml
+          inputs:
+            liquibase: true
+            review: true
