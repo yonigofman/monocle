@@ -1,43 +1,15 @@
-image: golang:1.25
-
-variables:
-  GOPATH: $CI_PROJECT_DIR/.go
-  GOCACHE: $CI_PROJECT_DIR/.gocache
-
-cache:
-  paths:
-    - .go/pkg/mod
-    - .gocache
-
-stages:
-  - test
-  - build
-
-format:
-  stage: test
-  script:
-    - go fmt $(go list ./...)
-    - go vet $(go list ./...)
-
-test:
-  stage: test
-  before_script:
-    - go install gotest.tools/gotestsum@latest
-  script:
-    - mkdir -p reports
-    - $(go env GOPATH)/bin/gotestsum --junitfile reports/report.xml -- ./... -v -race -coverprofile=coverage.txt
-  artifacts:
-    when: always
-    reports:
-      junit: reports/report.xml
-  coverage: '/coverage: \d+.\d+% of statements/'
-
-build:
-  stage: build
-  script:
-    - go build -o monocle main.go
-  artifacts:
-    paths:
-      - monocle
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+include:
+  - component: $CI_SERVER_FQDN/components/go/format@1.1.0
+    rules:
+      - when: never
+  - component: $CI_SERVER_FQDN/components/go/test@1.1.0
+    rules:
+      - when: never
+  - local: ./templates/generator.yml
+    inputs:
+      tool: "nx"
+      include:
+        - local: ci.yml
+          inputs:
+            liquibase: true
+            review: true
