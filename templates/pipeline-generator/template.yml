@@ -9,7 +9,9 @@ spec:
 ---
 
 generate-pipeline:
-    image: registry.gitlab.com/yoni-gofman/monocle:latest
+    image:
+        name: registry.gitlab.com/yoni-gofman/monocle:latest
+        entrypoint: [""]
     stage: .pre
     script:
         - monocle --tool '$[[inputs.tool]]' --include '$[[inputs.include]]'
