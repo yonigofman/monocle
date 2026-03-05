@@ -12,6 +12,7 @@ type Options struct {
 	Base     string
 	Head     string
 	TypeHint string
+	Verbose  bool
 }
 
 type Strategy interface {

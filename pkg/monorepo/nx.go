@@ -3,6 +3,7 @@ package monorepo
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"os/exec"
 )
 
@@ -43,14 +44,22 @@ func (s *nxStrategy) GetProjects(status ProjectStatus, opts Options) ([]string, 
 		}
 	}
 
-	out, err := execCommand("npx", append([]string{"nx"}, args...)...).Output()
+	cmd := execCommand("npx", append([]string{"nx"}, args...)...)
+	if opts.Verbose {
+		log.Printf("Running command: %s", cmd.String())
+	}
+
+	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("command failed: %w\nOutput: %s", err, string(out))
 	}
 
 	var results []string
 	if err := json.Unmarshal(out, &results); err != nil {
-		return nil, err
+		if opts.Verbose {
+			log.Printf("Failed to unmarshal JSON: %v. Raw output: %s", err, string(out))
+		}
+		return nil, fmt.Errorf("failed to parse json: %w", err)
 	}
 
 	return results, nil

@@ -13,3 +13,9 @@ include:
           inputs:
             liquibase: true
             review: true
+            affected_apps: "@get(status=affected,type=app,omitempty=true)"
+            affected_libs: "@get(status=affected,type=lib,omitempty=true)"
+            unaffected_apps: "@get(status=unaffected,type=app,omitempty=true)"
+            unaffected_libs: "@get(status=unaffected,type=lib,omitempty=true)"
+            all_apps: "@get(status=all,type=app)"
+            all_libs: "@get(status=all,type=lib)"
