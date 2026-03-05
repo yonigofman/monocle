@@ -32,6 +32,7 @@ Monocle is intended to be used within a generator template. It receives a list o
 include:
   - local: templates/generator.yml
     inputs:
+      tool: "nx" # or "turbo"
       include:
         - local: ci.yml
           inputs:
