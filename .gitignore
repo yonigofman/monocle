@@ -1,0 +1,39 @@
+# Binaries
+monocle
+monocle.exe
+bin/
+
+# Go
+core
+*.test
+*.out
+vendor/
+
+# Node / Nx
+node_modules/
+.nx/
+dist/
+.npm
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Examples node_modules
+examples/**/node_modules/
+examples/**/.nx/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# CI generated files
+generated-pipeline.yml
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo

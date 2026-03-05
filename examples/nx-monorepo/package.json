@@ -1,0 +1,14 @@
+{
+    "name": "nx-monorepo-example",
+    "version": "0.0.0",
+    "license": "MIT",
+    "scripts": {
+        "start": "nx serve",
+        "build": "nx build",
+        "test": "nx test"
+    },
+    "private": true,
+    "devDependencies": {
+        "nx": "20.0.0"
+    }
+}

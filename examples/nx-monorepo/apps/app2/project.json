@@ -1,0 +1,14 @@
+{
+    "name": "app2",
+    "$schema": "../../node_modules/nx/schemas/project-schema.json",
+    "projectType": "application",
+    "sourceRoot": "apps/app2/src",
+    "targets": {
+        "build": {
+            "executor": "nx:run-commands",
+            "options": {
+                "command": "echo Building app2"
+            }
+        }
+    }
+}
