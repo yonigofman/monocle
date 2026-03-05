@@ -49,6 +49,7 @@ var rootCmd = &cobra.Command{
 		default:
 			strategy = monorepo.NewNxStrategy()
 		}
+		strategy = monorepo.NewCachedStrategy(strategy)
 
 		resolver := &ciinput.Resolver{
 			Strategy: strategy,

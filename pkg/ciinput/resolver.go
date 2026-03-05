@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"gitlab.com/yoni-gofman/monocle/pkg/monorepo"
@@ -31,6 +32,8 @@ type Resolver struct {
 	OmitEmpty bool
 	// OnTrace is called after each @get resolution if not nil.
 	OnTrace func(TraceEvent)
+
+	traceMu sync.Mutex // guards OnTrace calls from concurrent goroutines
 }
 
 // Resolve walks the value produced by rubyhash.Parse (any combination of
@@ -54,23 +57,51 @@ func (r *Resolver) Resolve(v any) (any, error) {
 		return out, nil
 
 	case map[string]interface{}:
-		out := make(map[string]interface{}, len(val))
-		for k, item := range val {
-			resolved, omit, err := r.resolveEntry(item)
-			if err != nil {
-				return nil, err
-			}
-			if omit {
-				continue
-			}
-			out[k] = resolved
-		}
-		return out, nil
+		return r.resolveMapParallel(val)
 
 	default:
 		// numbers, booleans, nil – pass through untouched
 		return v, nil
 	}
+}
+
+type mapResult struct {
+	key   string
+	value any
+	omit  bool
+	err   error
+}
+
+// resolveMapParallel resolves all entries of a map concurrently.
+func (r *Resolver) resolveMapParallel(m map[string]interface{}) (map[string]interface{}, error) {
+	results := make(chan mapResult, len(m))
+	var wg sync.WaitGroup
+
+	for k, item := range m {
+		wg.Add(1)
+		go func(key string, val any) {
+			defer wg.Done()
+			resolved, omit, err := r.resolveEntry(val)
+			results <- mapResult{key: key, value: resolved, omit: omit, err: err}
+		}(k, item)
+	}
+
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	out := make(map[string]interface{}, len(m))
+	for res := range results {
+		if res.err != nil {
+			return nil, res.err
+		}
+		if res.omit {
+			continue
+		}
+		out[res.key] = res.value
+	}
+	return out, nil
 }
 
 // resolveEntry resolves v and returns (resolved, shouldOmit, err).
@@ -113,10 +144,12 @@ func (r *Resolver) resolveGet(placeholder string, params map[string]string) (any
 	start := time.Now()
 	defer func() {
 		if r.OnTrace != nil {
+			r.traceMu.Lock()
 			r.OnTrace(TraceEvent{
 				Placeholder: placeholder,
 				Duration:    time.Since(start),
 			})
+			r.traceMu.Unlock()
 		}
 	}()
 
