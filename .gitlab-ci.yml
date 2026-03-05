@@ -16,3 +16,13 @@ docker-build:
     - docker push "$CI_REGISTRY_IMAGE:latest"
   rules:
     - if: $CI_COMMIT_TAG
+
+include:
+  - local: templates/pipeline-generator/template.yml
+    inputs:
+      cwd: examples/nx-monorepo
+      tool: nx
+      include:
+        - local: .gitlab-ci.yml
+          inputs:
+            apps: "@get(status=all,type=app)"
