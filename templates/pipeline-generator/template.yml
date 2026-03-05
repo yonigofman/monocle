@@ -12,6 +12,16 @@ spec:
             type: string
             default: "."
             description: The directory of the monorepo
+
+        head:
+            type: string
+            default: "HEAD"
+            description: The head branch to compare against
+
+        base:
+            type: string
+            default: "main"
+            description: The base branch to compare against
 ---
 generate-pipeline:
     image:
@@ -20,7 +30,7 @@ generate-pipeline:
     stage: .pre
     script:
         - npm install --prefix '$[[inputs.cwd]]'
-        - monocle --tool '$[[inputs.tool]]' --include '$[[inputs.include]]' --cwd '$[[inputs.cwd]]' --verbose
+        - monocle --tool '$[[inputs.tool]]' --include '$[[inputs.include]]' --cwd '$[[inputs.cwd]]' --base $[[inputs.base]] --head $[[inputs.head]] --verbose
     artifacts:
         paths:
             - generated-pipeline.yml
