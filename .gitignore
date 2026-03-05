@@ -23,7 +23,6 @@ lerna-debug.log*
 
 # Examples node_modules
 examples/**/node_modules/
-examples/**/.nx/
 
 # OS
 .DS_Store

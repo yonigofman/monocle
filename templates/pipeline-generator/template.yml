@@ -19,7 +19,8 @@ generate-pipeline:
         entrypoint: [""]
     stage: .pre
     script:
-        - monocle --tool '$[[inputs.tool]]' --include '$[[inputs.include]]' --cwd '$[[inputs.cwd]]'
+        - npm install --prefix '$[[inputs.cwd]]'
+        - monocle --tool '$[[inputs.tool]]' --include '$[[inputs.include]]' --cwd '$[[inputs.cwd]]' --verbose
     artifacts:
         paths:
             - generated-pipeline.yml

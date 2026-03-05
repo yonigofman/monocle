@@ -26,3 +26,5 @@ include:
         - local: .gitlab-ci.yml
           inputs:
             apps: "@get(status=all,type=app)"
+            affected_apps: "@get(status=affected,type=app)"
+            unaffected_apps: "@get(status=unaffected,type=app)"
