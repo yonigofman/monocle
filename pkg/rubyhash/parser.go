@@ -11,6 +11,7 @@ import (
 type RubyParser struct {
 	input []rune
 	pos   int
+	err   error
 }
 
 func (p *RubyParser) peek() rune {
@@ -33,6 +34,9 @@ func (p *RubyParser) skipWhitespace() {
 }
 
 func (p *RubyParser) ParseValue() interface{} {
+	if p.err != nil {
+		return nil
+	}
 	p.skipWhitespace()
 	r := p.peek()
 	switch {
@@ -45,8 +49,10 @@ func (p *RubyParser) ParseValue() interface{} {
 	case r == ':':
 		p.next() // skip ':'
 		return p.parseSymbol()
-	case unicode.IsDigit(r) || (r == '-' && unicode.IsDigit(p.input[p.pos+1])):
+	case unicode.IsDigit(r) || (r == '-' && p.pos+1 < len(p.input) && unicode.IsDigit(p.input[p.pos+1])):
 		return p.parseNumber()
+	case r == 0:
+		return nil
 	default:
 		return p.parseBareWord()
 	}
@@ -57,22 +63,38 @@ func (p *RubyParser) parseHash() map[string]interface{} {
 	p.next() // skip '{'
 	for {
 		p.skipWhitespace()
-		if p.peek() == '}' || p.peek() == 0 {
+		r := p.peek()
+		if r == '}' {
 			p.next()
 			break
 		}
+		if r == 0 {
+			p.err = fmt.Errorf("unexpected end of input in hash")
+			break
+		}
+
 		keyRaw := p.ParseValue()
+		if p.err != nil {
+			break
+		}
 		key := fmt.Sprint(keyRaw)
 		p.skipWhitespace()
 
 		// Handle => or :
-		if p.peek() == '=' && p.pos+1 < len(p.input) && p.input[p.pos+1] == '>' {
+		r = p.peek()
+		if r == '=' && p.pos+1 < len(p.input) && p.input[p.pos+1] == '>' {
 			p.pos += 2
-		} else if p.peek() == ':' {
+		} else if r == ':' {
 			p.next()
+		} else {
+			// Ruby 1.9+ style {key: value} or old style {:key => value}
+			// if we didn't find => or :, it might be a naked key in a hash that's not supported or just missing
 		}
 
 		val := p.ParseValue()
+		if p.err != nil {
+			break
+		}
 		m[key] = val
 
 		p.skipWhitespace()
@@ -88,11 +110,21 @@ func (p *RubyParser) parseArray() []interface{} {
 	p.next() // skip '['
 	for {
 		p.skipWhitespace()
-		if p.peek() == ']' || p.peek() == 0 {
+		r := p.peek()
+		if r == ']' {
 			p.next()
 			break
 		}
-		arr = append(arr, p.ParseValue())
+		if r == 0 {
+			p.err = fmt.Errorf("unexpected end of input in array")
+			break
+		}
+
+		val := p.ParseValue()
+		if p.err != nil {
+			break
+		}
+		arr = append(arr, val)
 		p.skipWhitespace()
 		if p.peek() == ',' {
 			p.next()
@@ -114,7 +146,11 @@ func (p *RubyParser) parseString() string {
 		}
 		sb.WriteRune(p.next())
 	}
-	p.next() // skip closing quote
+	if p.peek() != quote {
+		p.err = fmt.Errorf("unterminated string")
+	} else {
+		p.next() // skip closing quote
+	}
 	return sb.String()
 }
 
@@ -183,8 +219,9 @@ func (p *RubyParser) parseNumber() interface{} {
 	return s
 }
 
-// ParseRubyHash parses a Ruby-formatted hash string into native Go types (map, slice, string, etc.)
-func ParseRubyHash(input string) interface{} {
+// Parse parses a Ruby-formatted hash string into native Go types (map, slice, string, etc.)
+func Parse(input string) (interface{}, error) {
 	parser := &RubyParser{input: []rune(input)}
-	return parser.ParseValue()
+	val := parser.ParseValue()
+	return val, parser.err
 }

@@ -6,7 +6,10 @@ package cmd
 import (
 	"fmt"
 	"os"
+
 	"github.com/spf13/cobra"
+	"gitlab.com/yoni-gofman/monocle/pkg/rubyhash"
+	"gopkg.in/yaml.v3"
 )
 
 // rootCmd represents the base command when called without any subcommands
@@ -14,7 +17,21 @@ var rootCmd = &cobra.Command{
 	Use:   "monocle",
 	Short: "Monocle is a tool for managing monorepos.",
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("Hello World")
+
+		includes, err := rubyhash.Parse(cmd.Flag("include").Value.String())
+		if err != nil {
+			fmt.Println(err)
+			os.Exit(1)
+		}
+
+		//  print as yaml
+		yamlBytes, err := yaml.Marshal(includes)
+		if err != nil {
+			fmt.Println(err)
+			os.Exit(1)
+		}
+		fmt.Println(string(yamlBytes))
+
 	},
 }
 
@@ -30,6 +47,6 @@ func Execute() {
 func init() {
 	rootCmd.Flags().StringP("tool", "t", "", "tool to use for monorepo management")
 	rootCmd.Flags().StringP("include", "i", "", "gitlab-ci include in Ruby-Hash format")
-	rootCmd.Flags().StringP("base", "b", "main", "base branch to compare against")
-	rootCmd.Flags().StringP("head", "h", "HEAD", "head branch to compare against")
+	rootCmd.Flags().String("base", "main", "base branch to compare against")
+	rootCmd.Flags().String("head", "HEAD", "head branch to compare against")
 }
