@@ -1,6 +1,9 @@
 include:
-  - local: templates/pipeline-generator/template.yml
+  - project: yoni-gofman/monocle
+    ref: main
+    file: templates/pipeline-generator/template.yml
     inputs:
+      cwd: examples/nx-monorepo
       tool: nx
       include:
         - local: .gitlab-ci.yml
