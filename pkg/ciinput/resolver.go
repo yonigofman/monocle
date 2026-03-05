@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"time"
 
 	"gitlab.com/yoni-gofman/monocle/pkg/monorepo"
 )
@@ -14,6 +15,12 @@ var getPattern = regexp.MustCompile(`^@get\(([^)]*)\)$`)
 // paramPattern matches key=value pairs inside @get(...).
 var paramPattern = regexp.MustCompile(`(\w+)=(\w+)`)
 
+// TraceEvent contains timing and context for a single resolution.
+type TraceEvent struct {
+	Placeholder string
+	Duration    time.Duration
+}
+
 // Resolver replaces @get(...) placeholder strings inside a parsed include
 // structure with actual lists of projects returned by the monorepo strategy.
 type Resolver struct {
@@ -22,6 +29,8 @@ type Resolver struct {
 	// OmitEmpty is the global default for omitempty behaviour.
 	// Individual placeholders can override this with omitempty=true/false.
 	OmitEmpty bool
+	// OnTrace is called after each @get resolution if not nil.
+	OnTrace func(TraceEvent)
 }
 
 // Resolve walks the value produced by rubyhash.Parse (any combination of
@@ -101,6 +110,16 @@ func (r *Resolver) resolveEntry(v any) (any, bool, error) {
 
 // resolveGet executes the @get(...) query and returns the project list.
 func (r *Resolver) resolveGet(placeholder string, params map[string]string) (any, error) {
+	start := time.Now()
+	defer func() {
+		if r.OnTrace != nil {
+			r.OnTrace(TraceEvent{
+				Placeholder: placeholder,
+				Duration:    time.Since(start),
+			})
+		}
+	}()
+
 	statusStr, ok := params["status"]
 	if !ok {
 		statusStr = "all"

@@ -6,6 +6,8 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"text/tabwriter"
+	"time"
 
 	"github.com/spf13/cobra"
 	"gitlab.com/yoni-gofman/monocle/pkg/ciinput"
@@ -19,9 +21,15 @@ var rootCmd = &cobra.Command{
 	Use:   "monocle",
 	Short: "Monocle is a tool for managing monorepos.",
 	Run: func(cmd *cobra.Command, args []string) {
+		start := time.Now()
+		verbose, _ := cmd.Flags().GetBool("verbose")
+
+		var traces []ciinput.TraceEvent
 
 		// 1. Parse the Ruby-Hash --include value into Go types.
+		parseStart := time.Now()
 		includes, err := rubyhash.Parse(cmd.Flag("include").Value.String())
+		parseDuration := time.Since(parseStart)
 		if err != nil {
 			fmt.Println(err)
 			os.Exit(1)
@@ -45,23 +53,50 @@ var rootCmd = &cobra.Command{
 		resolver := &ciinput.Resolver{
 			Strategy: strategy,
 			Opts: monorepo.Options{
-				Base: base,
-				Head: head,
+				Base:    base,
+				Head:    head,
+				Verbose: verbose,
+			},
+			OnTrace: func(e ciinput.TraceEvent) {
+				traces = append(traces, e)
 			},
 		}
+		resolveStart := time.Now()
 		resolved, err := resolver.Resolve(includes)
+		resolveDuration := time.Since(resolveStart)
 		if err != nil {
 			fmt.Println(err)
 			os.Exit(1)
 		}
 
 		// 3. Marshal and print the resolved structure as YAML.
+		marshalStart := time.Now()
 		yamlBytes, err := yaml.Marshal(resolved)
+		marshalDuration := time.Since(marshalStart)
 		if err != nil {
 			fmt.Println(err)
 			os.Exit(1)
 		}
 		fmt.Println(string(yamlBytes))
+
+		if verbose {
+			totalDuration := time.Since(start)
+			fmt.Fprintln(os.Stderr, "\n--- Latency Report ---")
+			w := tabwriter.NewWriter(os.Stderr, 0, 0, 2, ' ', 0)
+			fmt.Fprintln(w, "Step\tDetails\tDuration")
+			fmt.Fprintf(w, "Bootstrap\tCLI initialization\t%v\n", parseStart.Sub(start))
+			fmt.Fprintf(w, "Parse\tRuby Hash Parsing\t%v\n", parseDuration)
+
+			for i, t := range traces {
+				fmt.Fprintf(w, "Resolve [%d]\t%s\t%v\n", i+1, t.Placeholder, t.Duration)
+			}
+
+			fmt.Fprintf(w, "Resolve (Sum)\tTotal Resolve step\t%v\n", resolveDuration)
+			fmt.Fprintf(w, "Marshal\tYAML generation\t%v\n", marshalDuration)
+			fmt.Fprintf(w, "Total\t\t%v\n", totalDuration)
+			w.Flush()
+			fmt.Fprintln(os.Stderr, "----------------------")
+		}
 	},
 }
 
@@ -79,4 +114,5 @@ func init() {
 	rootCmd.Flags().StringP("include", "i", "", "gitlab-ci include in Ruby-Hash format")
 	rootCmd.Flags().String("base", "main", "base branch to compare against")
 	rootCmd.Flags().String("head", "HEAD", "head branch to compare against")
+	rootCmd.Flags().BoolP("verbose", "v", false, "enable verbose output and timing information")
 }

@@ -1,0 +1,28 @@
+spec:
+    inputs:
+        tool:
+            default: nx
+            type: string
+            options: [nx, turbo]
+        include:
+            type: array
+---
+
+generate-pipeline:
+    image: yoni-gofman/monocle:${CI_COMMIT_SHA}
+    stage: .pre
+    script:
+        - monocle --tool '$[[inputs.tool]]' --include '$[[inputs.include]]'
+    artifacts:
+        paths:
+            - generated-pipeline.yml
+        expire_in: 1 day
+
+trigger-pipeline:
+    stage: build
+    trigger:
+        include:
+            - artifact: generated-pipeline.yml
+              job: generate-pipeline
+        strategy: depend
+

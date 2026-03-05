@@ -1,5 +1,9 @@
 {
     "yaml.schemas": {
-        "https://gitlab.com/gitlab-org/gitlab-foss/-/raw/master/app/assets/javascripts/editor/schema/ci.json": "file:///c%3A/Users/yonig/Documents/projects/monocle/templates/generator.yml"
+        "https://gitlab.com/gitlab-org/gitlab-foss/-/raw/master/app/assets/javascripts/editor/schema/ci.json": [
+            "file:///c%3A/Users/yonig/Documents/projects/monocle/templates/generator.yml",
+            "file:///c%3A/Users/yonig/Documents/projects/monocle/templates/pipeline-generator/test.yml",
+            "file:///c%3A/Users/yonig/Documents/projects/monocle/templates/pipeline-generator/template.yml"
+        ]
     }
 }
