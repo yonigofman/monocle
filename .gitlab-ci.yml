@@ -28,7 +28,7 @@ include:
             apps: "@get(status=all,type=app)"
             affected_apps: "@get(status=affected,type=app)"
             unaffected_apps: "@get(status=unaffected,type=app)"
-      head: $CI_COMMIT_SHA
-      base: $CI_COMMIT_BEFORE_SHA
+      head: $(git rev-parse HEAD)
+      base: $(git rev-parse HEAD~1)
     rules:
       - if: $CI_PIPELINE_SOURCE == "web"
