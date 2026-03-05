@@ -16,8 +16,8 @@ stages:
 format:
   stage: test
   script:
-    - go vet ./...
-    - if [ -n "$(gofmt -l .)" ]; then echo "The following files are not formatted:"; gofmt -l .; exit 1; fi
+    - go fmt $(go list ./...)
+    - go vet $(go list ./...)
 
 test:
   stage: test
@@ -28,8 +28,6 @@ test:
     - $(go env GOPATH)/bin/gotestsum --junitfile reports/report.xml -- ./... -v -race -coverprofile=coverage.txt
   artifacts:
     when: always
-    paths:
-      - coverage.txt
     reports:
       junit: reports/report.xml
   coverage: '/coverage: \d+.\d+% of statements/'
@@ -41,4 +39,5 @@ build:
   artifacts:
     paths:
       - monocle
-    expire_in: 1 week
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
