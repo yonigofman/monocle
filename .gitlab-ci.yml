@@ -23,9 +23,11 @@ include:
       cwd: examples/nx-monorepo
       tool: nx
       include:
-        - local: .gitlab-ci.yml
+        - project: yoni-gofman/monocle
+          ref: main
+          file: templates/pipeline-generator/test.yml
           inputs:
-            apps: "@get(status=all,type=app)"
+            all_apps: "@get(status=all,type=app)"
             affected_apps: "@get(status=affected,type=app)"
             unaffected_apps: "@get(status=unaffected,type=app)"
       head: $(git rev-parse HEAD)

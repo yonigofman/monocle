@@ -1,0 +1,43 @@
+spec:
+  inputs:
+    affected_apps:
+      type: array
+      description: The affected apps
+    unaffected_apps:
+      type: array
+      description: The unaffected apps
+    all_apps:
+      type: array
+      description: The all apps
+---
+.parallel_affected_app: &parallel_affected_app
+  parallel:
+    matrix:
+      - APP_NAME: $[[inputs.affected_apps]]
+
+.parallel_unaffected_app: &parallel_unaffected_app
+  parallel:
+    matrix:
+      - APP_NAME: $[[inputs.unaffected_apps]]
+
+.parallel_all_app: &parallel_all_app
+  parallel:
+    matrix:
+      - APP_NAME: $[[inputs.all_apps]]
+
+image: alpine:latest
+
+all:
+  <<: *parallel_all_app
+  script:
+    - echo "Building app $APP_NAME"
+
+unaffected:
+  <<: *parallel_unaffected_app
+  script:
+    - echo "Building app $APP_NAME"
+
+affected:
+  <<: *parallel_affected_app
+  script:
+    - echo "Building app $APP_NAME"
