@@ -9,7 +9,7 @@ spec:
 ---
 
 generate-pipeline:
-    image: yoni-gofman/monocle:${CI_COMMIT_SHA}
+    image: registry.gitlab.com/yoni-gofman/monocle:latest
     stage: .pre
     script:
         - monocle --tool '$[[inputs.tool]]' --include '$[[inputs.include]]'
