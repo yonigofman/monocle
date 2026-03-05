@@ -20,6 +20,9 @@ FROM node:22-alpine
 
 WORKDIR /app
 
+# Install git and openssh which are required by Nx for affected commands
+RUN apk add --no-cache git openssh
+
 # Copy the binary from the builder stage
 COPY --from=builder /app/monocle /usr/local/bin/monocle
 
