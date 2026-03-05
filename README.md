@@ -22,6 +22,7 @@ It allows you to dynamically generate GitLab CI configurations by resolving proj
 | `--base` | | Base branch/commit for comparison (default: `main`). |
 | `--head` | | Head branch/commit for comparison (default: `HEAD`). |
 | `--cwd` | | Directory of the monorepo (default: `.`). |
+| `--output`, `-o` | | File name for the generated YAML (default: `generated-pipeline.yml`). |
 | `convert` | | **Subcommand**: Converts YAML from stdin into a Ruby Hash string. |
 
 ### GitLab CI Integration

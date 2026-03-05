@@ -72,7 +72,8 @@ var rootCmd = &cobra.Command{
 			os.Exit(1)
 		}
 
-		// 3. Marshal and print the resolved structure as YAML.
+		// 3. Marshal and write the resolved structure as YAML.
+		output := cmd.Flag("output").Value.String()
 		marshalStart := time.Now()
 		yamlBytes, err := yaml.Marshal(resolved)
 		marshalDuration := time.Since(marshalStart)
@@ -80,7 +81,15 @@ var rootCmd = &cobra.Command{
 			fmt.Println(err)
 			os.Exit(1)
 		}
-		fmt.Println(string(yamlBytes))
+
+		if err := os.WriteFile(output, yamlBytes, 0644); err != nil {
+			fmt.Fprintf(os.Stderr, "Error writing output file: %v\n", err)
+			os.Exit(1)
+		}
+
+		if verbose {
+			fmt.Fprintf(os.Stderr, "Generated pipeline written to %s\n", output)
+		}
 
 		if verbose {
 			totalDuration := time.Since(start)
@@ -118,5 +127,6 @@ func init() {
 	rootCmd.Flags().String("base", "main", "base branch to compare against")
 	rootCmd.Flags().String("head", "HEAD", "head branch to compare against")
 	rootCmd.Flags().String("cwd", ".", "directory of the monorepo")
+	rootCmd.Flags().StringP("output", "o", "generated-pipeline.yml", "file name for generated YAML")
 	rootCmd.Flags().BoolP("verbose", "v", false, "enable verbose output and timing information")
 }
