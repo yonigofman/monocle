@@ -1,0 +1,35 @@
+image: golang:1.25
+
+variables:
+  GOPATH: $CI_PROJECT_DIR/.go
+  GOCACHE: $CI_PROJECT_DIR/.gocache
+
+cache:
+  paths:
+    - .go/pkg/mod
+    - .gocache
+
+stages:
+  - build
+  - test
+
+format:
+  stage: test
+  script:
+    - go fmt $(go list ./...)
+    - go vet $(go list ./...)
+
+test:
+  stage: test
+  script:
+    - go test -v -race -cover ./...
+
+build:
+  stage: build
+  script:
+    - go build -o monocle main.go
+  artifacts:
+    paths:
+      - monocle
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
