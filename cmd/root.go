@@ -75,7 +75,10 @@ var rootCmd = &cobra.Command{
 		// 3. Marshal and write the resolved structure as YAML.
 		output := cmd.Flag("output").Value.String()
 		marshalStart := time.Now()
-		yamlBytes, err := yaml.Marshal(resolved)
+		wrapper := map[string]interface{}{
+			"include": resolved,
+		}
+		yamlBytes, err := yaml.Marshal(wrapper)
 		marshalDuration := time.Since(marshalStart)
 		if err != nil {
 			fmt.Println(err)
