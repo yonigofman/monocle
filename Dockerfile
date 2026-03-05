@@ -29,4 +29,5 @@ RUN chmod +x /usr/local/bin/monocle
 # Monocle requires npx nx, so we ensure the environment is ready
 # (node and npm are already provided by the base image)
 
-ENTRYPOINT ["monocle"]
+# By default, we keep the shell as the entrypoint so GitLab CI can run its scripts.
+# Monocle is already in /usr/local/bin.

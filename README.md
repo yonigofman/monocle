@@ -21,6 +21,8 @@ It allows you to dynamically generate GitLab CI configurations by resolving proj
 | `--include` | `-i` | The `include` array in Ruby-Hash format (usually passed from GitLab CI). |
 | `--base` | | Base branch/commit for comparison (default: `main`). |
 | `--head` | | Head branch/commit for comparison (default: `HEAD`). |
+| `--cwd` | | Directory of the monorepo (default: `.`). |
+| `convert` | | **Subcommand**: Converts YAML from stdin into a Ruby Hash string. |
 
 ### GitLab CI Integration
 

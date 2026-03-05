@@ -45,8 +45,11 @@ func (s *nxStrategy) GetProjects(status ProjectStatus, opts Options) ([]string, 
 	}
 
 	cmd := execCommand("npx", append([]string{"nx"}, args...)...)
+	if opts.Cwd != "" {
+		cmd.Dir = opts.Cwd
+	}
 	if opts.Verbose {
-		log.Printf("Running command: %s", cmd.String())
+		log.Printf("Running command: %s (in %s)", cmd.String(), opts.Cwd)
 	}
 
 	out, err := cmd.CombinedOutput()

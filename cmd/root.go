@@ -39,6 +39,7 @@ var rootCmd = &cobra.Command{
 		tool := cmd.Flag("tool").Value.String()
 		base := cmd.Flag("base").Value.String()
 		head := cmd.Flag("head").Value.String()
+		cwd := cmd.Flag("cwd").Value.String()
 
 		var strategy monorepo.Strategy
 		switch tool {
@@ -57,6 +58,7 @@ var rootCmd = &cobra.Command{
 				Base:    base,
 				Head:    head,
 				Verbose: verbose,
+				Cwd:     cwd,
 			},
 			OnTrace: func(e ciinput.TraceEvent) {
 				traces = append(traces, e)
@@ -115,5 +117,6 @@ func init() {
 	rootCmd.Flags().StringP("include", "i", "", "gitlab-ci include in Ruby-Hash format")
 	rootCmd.Flags().String("base", "main", "base branch to compare against")
 	rootCmd.Flags().String("head", "HEAD", "head branch to compare against")
+	rootCmd.Flags().String("cwd", ".", "directory of the monorepo")
 	rootCmd.Flags().BoolP("verbose", "v", false, "enable verbose output and timing information")
 }
