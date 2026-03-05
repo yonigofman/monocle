@@ -10,8 +10,8 @@ cache:
     - .gocache
 
 stages:
-  - build
   - test
+  - build
 
 format:
   stage: test
@@ -21,8 +21,16 @@ format:
 
 test:
   stage: test
+  before_script:
+    - go install gotest.tools/gotestsum@latest
   script:
-    - go test -v -race -cover ./...
+    - mkdir -p reports
+    - $(go env GOPATH)/bin/gotestsum --junitfile reports/report.xml -- ./... -v -race -coverprofile=coverage.txt
+  artifacts:
+    when: always
+    reports:
+      junit: reports/report.xml
+  coverage: '/coverage: \d+.\d+% of statements/'
 
 build:
   stage: build
